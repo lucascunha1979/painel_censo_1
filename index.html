@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Censo 2022 — COREDE e Regionais</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #eff6ff, #ffffff);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 920px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .field select,
+    .field input,
+    .field button {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .field select:focus,
+    .field input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.15);
+      border-color: var(--accent);
+    }
+
+    .inline {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip input { width: auto; margin: 0; }
+
+    .btn {
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .btn:hover { background: var(--accent-2); }
+    .btn.secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .metric .label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .metric .value {
+      margin-top: 8px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      background: #fff;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 1;
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .metrics { grid-template-columns: 1fr; }
+      .container { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Painel Censo 2022 — COREDE e Regionais</h1>
+      <p>
+        Painel HTML estático para GitHub Pages. Ele lê os arquivos <strong>coredes_agregado.xlsx</strong> e <strong>regionais_pt_agregado.xlsx</strong>,
+        permite selecionar o recorte territorial, o grupo, a categoria e a variável, e monta uma tabela com valores agregados e percentuais em relação ao total do RS.
+      </p>
+    </section>
+
+    <div class="grid">
+      <aside class="card">
+        <h2>Filtros</h2>
+        <div class="controls">
+          <div class="field">
+            <label>Origem dos dados</label>
+            <div class="inline">
+              <label class="chip"><input type="radio" name="sourceMode" value="repo" checked> Repositório</label>
+              <label class="chip"><input type="radio" name="sourceMode" value="upload"> Upload local</label>
+            </div>
+          </div>
+
+          <div id="repoBox" class="field">
+            <label>Arquivos esperados no repositório</label>
+            <div class="note">
+              Coloque os arquivos em <code>./data/coredes_agregado.xlsx</code> e <code>./data/regionais_pt_agregado.xlsx</code>.
+            </div>
+            <button id="loadRepoBtn" class="btn">Carregar dados do repositório</button>
+          </div>
+
+          <div id="uploadBox" class="field" style="display:none;">
+            <label>Upload dos arquivos</label>
+            <input id="coredeFile" type="file" accept=".xlsx,.xls" />
+            <div style="height:8px"></div>
+            <input id="regionalFile" type="file" accept=".xlsx,.xls" />
+            <div style="height:8px"></div>
+            <button id="loadUploadBtn" class="btn">Carregar arquivos locais</button>
+          </div>
+
+          <div class="field">
+            <label>Recorte territorial</label>
+            <select id="territorioTipo">
+              <option value="corede">COREDE</option>
+              <option value="regional_pt">Regional PT</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Grupo</label>
+            <select id="grupoSelect"></select>
+          </div>
+
+          <div class="field">
+            <label>Categoria</label>
+            <select id="temaSelect">
+              <option value="">Todas</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Variável</label>
+            <select id="variavelSelect">
+              <option value="">Todas</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Buscar na descrição</label>
+            <input id="searchInput" type="text" placeholder="Ex.: alfabetização, domicílio, quilombola" />
+          </div>
+
+          <div class="inline">
+            <button id="applyBtn" class="btn">Atualizar tabela</button>
+            <button id="resetBtn" class="btn secondary">Limpar filtros</button>
+          </div>
+
+          <div class="field">
+            <button id="downloadBtn" class="btn secondary">Baixar resumo (CSV)</button>
+          </div>
+
+          <div id="status" class="status">Aguardando carregamento dos dados.</div>
+        </div>
+      </aside>
+
+      <main>
+        <section class="metrics">
+          <div class="metric">
+            <div class="label">Recorte</div>
+            <div id="mRecorte" class="value">—</div>
+          </div>
+          <div class="metric">
+            <div class="label">Grupo selecionado</div>
+            <div id="mGrupo" class="value">—</div>
+          </div>
+          <div class="metric">
+            <div class="label">Linhas na tabela</div>
+            <div id="mLinhas" class="value">0</div>
+          </div>
+          <div class="metric">
+            <div class="label">Variáveis únicas</div>
+            <div id="mVars" class="value">0</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="toolbar">
+            <h2 style="margin:0;">Resumo filtrado</h2>
+            <div class="muted" id="tableHint">Sem dados carregados.</div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="resultTable">
+              <thead>
+                <tr>
+                  <th>Recorte</th>
+                  <th>Grupo</th>
+                  <th>Tema</th>
+                  <th>Variável</th>
+                  <th>Descrição</th>
+                  <th>Valor agregado</th>
+                  <th>Total RS</th>
+                  <th>% do RS</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="note">
+            O painel usa a sheet <strong>valores_agregados</strong> para o valor absoluto e a sheet <strong>percentuais_rs</strong> para o percentual em relação ao total do RS.
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      corede: [],
+      regional_pt: [],
+      loaded: false,
+      currentRows: []
+    };
+
+    const repoFiles = {
+      corede: './data/coredes_agregado.xlsx',
+      regional_pt: './data/regionais_pt_agregado.xlsx'
+    };
+
+    const el = {
+      sourceMode: () => document.querySelector('input[name="sourceMode"]:checked')?.value || 'repo',
+      repoBox: document.getElementById('repoBox'),
+      uploadBox: document.getElementById('uploadBox'),
+      coredeFile: document.getElementById('coredeFile'),
+      regionalFile: document.getElementById('regionalFile'),
+      loadRepoBtn: document.getElementById('loadRepoBtn'),
+      loadUploadBtn: document.getElementById('loadUploadBtn'),
+      territorioTipo: document.getElementById('territorioTipo'),
+      grupoSelect: document.getElementById('grupoSelect'),
+      temaSelect: document.getElementById('temaSelect'),
+      variavelSelect: document.getElementById('variavelSelect'),
+      searchInput: document.getElementById('searchInput'),
+      applyBtn: document.getElementById('applyBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      status: document.getElementById('status'),
+      tableBody: document.querySelector('#resultTable tbody'),
+      tableHint: document.getElementById('tableHint'),
+      mRecorte: document.getElementById('mRecorte'),
+      mGrupo: document.getElementById('mGrupo'),
+      mLinhas: document.getElementById('mLinhas'),
+      mVars: document.getElementById('mVars')
+    };
+
+    function setStatus(msg) {
+      el.status.textContent = msg;
+    }
+
+    function fmtNumber(v, digits = 2) {
+      if (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) return '—';
+      return Number(v).toLocaleString('pt-BR', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function fmtInteger(v) {
+      if (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) return '—';
+      return Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+    }
+
+    function normalizeValue(value) {
+      if (value === null || value === undefined) return null;
+      const s = String(value).trim();
+      if (!s) return null;
+      const maybe = Number(s);
+      return Number.isFinite(maybe) ? maybe : s;
+    }
+
+    function cleanRowKeys(row) {
+      const out = {};
+      Object.entries(row).forEach(([k, v]) => {
+        out[String(k).trim()] = v;
+      });
+      return out;
+    }
+
+    function readWorkbook(binary) {
+      return XLSX.read(binary, { type: 'array' });
+    }
+
+    function parseSheet(workbook, sheetName) {
+      const ws = workbook.Sheets[sheetName];
+      if (!ws) throw new Error(`Sheet não encontrada: ${sheetName}`);
+      return XLSX.utils.sheet_to_json(ws, { defval: null }).map(cleanRowKeys);
+    }
+
+    function harmonizeRows(tipo, valoresRows, pctRows) {
+      const pctMap = new Map();
+      pctRows.forEach(r => {
+        const key = [
+          r[tipo],
+          r['variavel'],
+          r['Tema'],
+          r['Descrição']
+        ].join('||');
+        pctMap.set(key, r);
+      });
+
+      return valoresRows.map(r => {
+        const key = [
+          r[tipo],
+          r['variavel'],
+          r['Tema'],
+          r['Descrição']
+        ].join('||');
+        const pct = pctMap.get(key) || {};
+        return {
+          recorte_tipo: tipo,
+          grupo: r[tipo],
+          n_municipios: normalizeValue(r['n_municipios']),
+          variavel: r['variavel'],
+          eixo: r['eixo'],
+          tipo: r['Tipo'],
+          tema: r['Tema'],
+          variavel_oficial: r['Variável'],
+          descricao: r['Descrição'],
+          sheet_dicionario: r['sheet_dicionario'],
+          valor_agregado: normalizeValue(r['valor_agregado']),
+          valor_total_rs: normalizeValue(pct['valor_total_rs']),
+          pct_rs: normalizeValue(pct['pct_rs'])
+        };
+      });
+    }
+
+    async function loadWorkbookFromUrl(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Falha ao carregar ${url}`);
+      return readWorkbook(await res.arrayBuffer());
+    }
+
+    async function loadWorkbookFromFile(file) {
+      if (!file) throw new Error('Arquivo não informado.');
+      return readWorkbook(await file.arrayBuffer());
+    }
+
+    async function loadData() {
+      setStatus('Carregando arquivos...');
+      try {
+        let wbCorede, wbRegional;
+        if (el.sourceMode() === 'repo') {
+          wbCorede = await loadWorkbookFromUrl(repoFiles.corede);
+          wbRegional = await loadWorkbookFromUrl(repoFiles.regional_pt);
+        } else {
+          wbCorede = await loadWorkbookFromFile(el.coredeFile.files[0]);
+          wbRegional = await loadWorkbookFromFile(el.regionalFile.files[0]);
+        }
+
+        const coredeValores = parseSheet(wbCorede, 'valores_agregados');
+        const coredePct = parseSheet(wbCorede, 'percentuais_rs');
+        const regValores = parseSheet(wbRegional, 'valores_agregados');
+        const regPct = parseSheet(wbRegional, 'percentuais_rs');
+
+        state.corede = harmonizeRows('corede', coredeValores, coredePct);
+        state.regional_pt = harmonizeRows('regional_pt', regValores, regPct);
+        state.loaded = true;
+
+        setStatus(
+          `Dados carregados com sucesso.\n` +
+          `COREDE: ${state.corede.length.toLocaleString('pt-BR')} linhas\n` +
+          `Regional PT: ${state.regional_pt.length.toLocaleString('pt-BR')} linhas`
+        );
+
+        refreshGroups();
+        refreshThemes();
+        refreshVariaveis();
+        updateTable();
+      } catch (err) {
+        console.error(err);
+        state.loaded = false;
+        setStatus(`Erro ao carregar dados: ${err.message}`);
+      }
+    }
+
+    function getActiveRows() {
+      return el.territorioTipo.value === 'corede' ? state.corede : state.regional_pt;
+    }
+
+    function uniqueSorted(values) {
+      return [...new Set(values.filter(v => v !== null && v !== undefined && String(v).trim() !== ''))]
+        .sort((a, b) => String(a).localeCompare(String(b), 'pt-BR'));
+    }
+
+    function fillSelect(select, values, firstLabel = 'Todas') {
+      const current = select.value;
+      select.innerHTML = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = firstLabel;
+      select.appendChild(first);
+      values.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some(o => o.value === current)) {
+        select.value = current;
+      }
+    }
+
+    function refreshGroups() {
+      const rows = getActiveRows();
+      fillSelect(el.grupoSelect, uniqueSorted(rows.map(r => r.grupo)), 'Selecione');
+      if (!el.grupoSelect.value && el.grupoSelect.options.length > 1) {
+        el.grupoSelect.selectedIndex = 1;
+      }
+    }
+
+    function refreshThemes() {
+      const rows = getActiveRows();
+      const grupo = el.grupoSelect.value;
+      const filtered = grupo ? rows.filter(r => String(r.grupo) === grupo) : rows;
+      fillSelect(el.temaSelect, uniqueSorted(filtered.map(r => r.tema)), 'Todas');
+    }
+
+    function refreshVariaveis() {
+      const rows = getActiveRows();
+      const grupo = el.grupoSelect.value;
+      const tema = el.temaSelect.value;
+      let filtered = rows;
+      if (grupo) filtered = filtered.filter(r => String(r.grupo) === grupo);
+      if (tema) filtered = filtered.filter(r => String(r.tema) === tema);
+      const labels = uniqueSorted(filtered.map(r => `${r.variavel} — ${r.descricao || ''}`));
+      fillSelect(el.variavelSelect, labels, 'Todas');
+    }
+
+    function filterRows() {
+      const rows = getActiveRows();
+      const grupo = el.grupoSelect.value;
+      const tema = el.temaSelect.value;
+      const variavelLabel = el.variavelSelect.value;
+      const search = el.searchInput.value.trim().toLowerCase();
+
+      return rows.filter(r => {
+        if (grupo && String(r.grupo) !== grupo) return false;
+        if (tema && String(r.tema) !== tema) return false;
+        if (variavelLabel) {
+          const label = `${r.variavel} — ${r.descricao || ''}`;
+          if (label !== variavelLabel) return false;
+        }
+        if (search) {
+          const hay = [r.tema, r.descricao, r.variavel, r.eixo, r.tipo].join(' ').toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable(rows) {
+      el.tableBody.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.recorte_tipo === 'corede' ? 'COREDE' : 'Regional PT'}</td>
+          <td>${r.grupo ?? '—'}</td>
+          <td>${r.tema ?? '—'}</td>
+          <td>${r.variavel ?? '—'}</td>
+          <td>${r.descricao ?? '—'}</td>
+          <td class="num">${fmtInteger(r.valor_agregado)}</td>
+          <td class="num">${fmtInteger(r.valor_total_rs)}</td>
+          <td class="num">${fmtNumber(r.pct_rs)}</td>
+        `;
+        frag.appendChild(tr);
+      });
+      el.tableBody.appendChild(frag);
+    }
+
+    function updateMetrics(rows) {
+      el.mRecorte.textContent = el.territorioTipo.value === 'corede' ? 'COREDE' : 'Regional PT';
+      el.mGrupo.textContent = el.grupoSelect.value || 'Todos';
+      el.mLinhas.textContent = rows.length.toLocaleString('pt-BR');
+      el.mVars.textContent = new Set(rows.map(r => r.variavel)).size.toLocaleString('pt-BR');
+      el.tableHint.textContent = state.loaded
+        ? `${rows.length.toLocaleString('pt-BR')} linhas após os filtros.`
+        : 'Sem dados carregados.';
+    }
+
+    function updateTable() {
+      if (!state.loaded) {
+        renderTable([]);
+        updateMetrics([]);
+        return;
+      }
+      const rows = filterRows();
+      state.currentRows = rows;
+      renderTable(rows);
+      updateMetrics(rows);
+    }
+
+    function downloadCurrentCsv() {
+      if (!state.currentRows.length) {
+        setStatus('Não há linhas para exportar no resumo atual.');
+        return;
+      }
+
+      const headers = ['recorte_tipo', 'grupo', 'tema', 'variavel', 'descricao', 'valor_agregado', 'valor_total_rs', 'pct_rs'];
+      const lines = [headers.join(';')];
+      state.currentRows.forEach(r => {
+        const row = [
+          r.recorte_tipo,
+          r.grupo,
+          r.tema,
+          r.variavel,
+          (r.descricao || '').replace(/;/g, ','),
+          r.valor_agregado,
+          r.valor_total_rs,
+          r.pct_rs
+        ];
+        lines.push(row.map(v => v ?? '').join(';'));
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = `resumo_${el.territorioTipo.value}_${(el.grupoSelect.value || 'todos').replace(/[^a-zA-Z0-9]+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetFilters() {
+      el.temaSelect.value = '';
+      el.variavelSelect.value = '';
+      el.searchInput.value = '';
+      refreshThemes();
+      refreshVariaveis();
+      updateTable();
+    }
+
+    function syncSourceMode() {
+      const mode = el.sourceMode();
+      el.repoBox.style.display = mode === 'repo' ? 'block' : 'none';
+      el.uploadBox.style.display = mode === 'upload' ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('input[name="sourceMode"]').forEach(r => r.addEventListener('change', syncSourceMode));
+    el.loadRepoBtn.addEventListener('click', loadData);
+    el.loadUploadBtn.addEventListener('click', loadData);
+    el.territorioTipo.addEventListener('change', () => {
+      refreshGroups();
+      refreshThemes();
+      refreshVariaveis();
+      updateTable();
+    });
+    el.grupoSelect.addEventListener('change', () => {
+      refreshThemes();
+      refreshVariaveis();
+      updateTable();
+    });
+    el.temaSelect.addEventListener('change', () => {
+      refreshVariaveis();
+      updateTable();
+    });
+    el.variavelSelect.addEventListener('change', updateTable);
+    el.searchInput.addEventListener('input', updateTable);
+    el.applyBtn.addEventListener('click', updateTable);
+    el.resetBtn.addEventListener('click', resetFilters);
+    el.downloadBtn.addEventListener('click', downloadCurrentCsv);
+
+    syncSourceMode();
+  </script>
+</body>
+</html>
