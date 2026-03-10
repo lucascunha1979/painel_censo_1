@@ -17,7 +17,6 @@
       --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
       --radius: 18px;
     }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -25,13 +24,12 @@
       background: var(--bg);
       color: var(--text);
     }
-
+    a { color: var(--accent-2); }
     .container {
       max-width: 1400px;
       margin: 0 auto;
       padding: 24px;
     }
-
     .hero {
       background: linear-gradient(135deg, #eff6ff, #ffffff);
       border: 1px solid var(--border);
@@ -40,27 +38,23 @@
       padding: 24px;
       margin-bottom: 18px;
     }
-
     .hero h1 {
       margin: 0 0 8px;
       font-size: 30px;
       line-height: 1.1;
     }
-
     .hero p {
       margin: 0;
       color: var(--muted);
       max-width: 920px;
       line-height: 1.5;
     }
-
     .grid {
       display: grid;
       grid-template-columns: 350px 1fr;
       gap: 18px;
       align-items: start;
     }
-
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -68,17 +62,14 @@
       box-shadow: var(--shadow);
       padding: 18px;
     }
-
     .card h2 {
       margin: 0 0 14px;
       font-size: 18px;
     }
-
     .controls {
       display: grid;
       gap: 14px;
     }
-
     .field label {
       display: block;
       font-size: 13px;
@@ -86,7 +77,6 @@
       margin-bottom: 6px;
       color: #374151;
     }
-
     .field select,
     .field input,
     .field button {
@@ -97,19 +87,16 @@
       font-size: 14px;
       background: #fff;
     }
-
     .field select:focus,
     .field input:focus {
       outline: 2px solid rgba(37, 99, 235, 0.15);
       border-color: var(--accent);
     }
-
     .inline {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
     }
-
     .chip {
       display: inline-flex;
       align-items: center;
@@ -122,9 +109,7 @@
       cursor: pointer;
       user-select: none;
     }
-
     .chip input { width: auto; margin: 0; }
-
     .btn {
       border: 0;
       background: var(--accent);
@@ -133,21 +118,18 @@
       cursor: pointer;
       transition: background .2s ease;
     }
-
     .btn:hover { background: var(--accent-2); }
     .btn.secondary {
       background: #fff;
       color: var(--text);
       border: 1px solid var(--border);
     }
-
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
-
     .metric {
       background: var(--card);
       border: 1px solid var(--border);
@@ -155,7 +137,6 @@
       box-shadow: var(--shadow);
       padding: 16px;
     }
-
     .metric .label {
       font-size: 12px;
       font-weight: 700;
@@ -163,30 +144,23 @@
       text-transform: uppercase;
       letter-spacing: .04em;
     }
-
     .metric .value {
       margin-top: 8px;
       font-size: 24px;
       font-weight: 800;
     }
-
-    .muted {
-      color: var(--muted);
-    }
-
+    .muted { color: var(--muted); }
     .table-wrap {
       overflow: auto;
       border: 1px solid var(--border);
       border-radius: 14px;
     }
-
     table {
       width: 100%;
       border-collapse: collapse;
       min-width: 980px;
       background: #fff;
     }
-
     thead th {
       position: sticky;
       top: 0;
@@ -198,14 +172,12 @@
       letter-spacing: .04em;
       color: var(--muted);
     }
-
     th, td {
       padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
       font-size: 14px;
     }
-
     td.num { text-align: right; font-variant-numeric: tabular-nums; }
     .status {
       margin-top: 10px;
@@ -214,7 +186,6 @@
       line-height: 1.5;
       white-space: pre-wrap;
     }
-
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -223,19 +194,60 @@
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
-
     .note {
       margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
       line-height: 1.5;
     }
-
+    .selected-box {
+      min-height: 46px;
+      padding: 10px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: #fafafa;
+    }
+    .selected-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .sel-chip button {
+      border: 0;
+      background: transparent;
+      color: #1e3a8a;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0;
+      width: auto;
+    }
+    footer {
+      margin-top: 18px;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
     @media (max-width: 1024px) {
       .grid { grid-template-columns: 1fr; }
       .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-
     @media (max-width: 640px) {
       .metrics { grid-template-columns: 1fr; }
       .container { padding: 14px; }
@@ -302,10 +314,23 @@
           </div>
 
           <div class="field">
-            <label>Variável</label>
+            <label>Variável para adicionar</label>
             <select id="variavelSelect">
-              <option value="">Todas</option>
+              <option value="">Selecione</option>
             </select>
+            <div style="height:8px"></div>
+            <div class="inline">
+              <button id="addVarBtn" class="btn" type="button">Adicionar variável</button>
+              <button id="clearVarsBtn" class="btn secondary" type="button">Limpar seleção</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Variáveis marcadas</label>
+            <div class="selected-box">
+              <div id="selectedVars" class="selected-list"></div>
+            </div>
+            <div class="note">Você pode escolher uma variável de Demografia, depois mudar o tema e adicionar outra de Domicílios. A tabela final junta todas as variáveis marcadas.</div>
           </div>
 
           <div class="field">
@@ -376,6 +401,13 @@
         </section>
       </main>
     </div>
+
+    <footer>
+      Referência IBGE: 
+      <a href="https://www.ibge.gov.br/estatisticas/sociais/trabalho/22827-censo-demografico-2022.html?edicao=37225&t=downloads" target="_blank" rel="noopener noreferrer">
+        Censo Demográfico 2022 — downloads
+      </a>
+    </footer>
   </div>
 
   <script>
@@ -383,7 +415,8 @@
       corede: [],
       regional_pt: [],
       loaded: false,
-      currentRows: []
+      currentRows: [],
+      selectedVariables: []
     };
 
     const repoFiles = {
@@ -403,6 +436,9 @@
       grupoSelect: document.getElementById('grupoSelect'),
       temaSelect: document.getElementById('temaSelect'),
       variavelSelect: document.getElementById('variavelSelect'),
+      addVarBtn: document.getElementById('addVarBtn'),
+      clearVarsBtn: document.getElementById('clearVarsBtn'),
+      selectedVars: document.getElementById('selectedVars'),
       searchInput: document.getElementById('searchInput'),
       applyBtn: document.getElementById('applyBtn'),
       resetBtn: document.getElementById('resetBtn'),
@@ -431,6 +467,23 @@
     function fmtInteger(v) {
       if (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) return '—';
       return Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+    }
+
+    function csvNumPtBr(v, digits = 2) {
+      if (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) return '';
+      return Number(v).toLocaleString('pt-BR', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+        useGrouping: false
+      });
+    }
+
+    function csvIntPtBr(v) {
+      if (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) return '';
+      return Number(v).toLocaleString('pt-BR', {
+        maximumFractionDigits: 0,
+        useGrouping: false
+      });
     }
 
     function normalizeValue(value) {
@@ -462,22 +515,12 @@
     function harmonizeRows(tipo, valoresRows, pctRows) {
       const pctMap = new Map();
       pctRows.forEach(r => {
-        const key = [
-          r[tipo],
-          r['variavel'],
-          r['Tema'],
-          r['Descrição']
-        ].join('||');
+        const key = [r[tipo], r['variavel'], r['Tema'], r['Descrição']].join('||');
         pctMap.set(key, r);
       });
 
       return valoresRows.map(r => {
-        const key = [
-          r[tipo],
-          r['variavel'],
-          r['Tema'],
-          r['Descrição']
-        ].join('||');
+        const key = [r[tipo], r['variavel'], r['Tema'], r['Descrição']].join('||');
         const pct = pctMap.get(key) || {};
         return {
           recorte_tipo: tipo,
@@ -528,6 +571,7 @@
         state.corede = harmonizeRows('corede', coredeValores, coredePct);
         state.regional_pt = harmonizeRows('regional_pt', regValores, regPct);
         state.loaded = true;
+        state.selectedVariables = [];
 
         setStatus(
           `Dados carregados com sucesso.\n` +
@@ -538,6 +582,7 @@
         refreshGroups();
         refreshThemes();
         refreshVariaveis();
+        renderSelectedVariables();
         updateTable();
       } catch (err) {
         console.error(err);
@@ -573,6 +618,50 @@
       }
     }
 
+    function getVariavelLabel(r) {
+      return `${r.variavel} — ${r.descricao || ''}`;
+    }
+
+    function renderSelectedVariables() {
+      el.selectedVars.innerHTML = '';
+      if (!state.selectedVariables.length) {
+        const span = document.createElement('span');
+        span.className = 'muted';
+        span.textContent = 'Nenhuma variável marcada.';
+        el.selectedVars.appendChild(span);
+        return;
+      }
+
+      const rows = getActiveRows();
+      state.selectedVariables.forEach(code => {
+        const row = rows.find(r => r.variavel === code) || state.corede.find(r => r.variavel === code) || state.regional_pt.find(r => r.variavel === code);
+        const chip = document.createElement('span');
+        chip.className = 'sel-chip';
+        chip.innerHTML = `<span>${code} — ${row?.descricao || ''}</span>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '×';
+        btn.title = 'Remover variável';
+        btn.addEventListener('click', () => {
+          state.selectedVariables = state.selectedVariables.filter(v => v !== code);
+          renderSelectedVariables();
+          updateTable();
+        });
+        chip.appendChild(btn);
+        el.selectedVars.appendChild(chip);
+      });
+    }
+
+    function addSelectedVariable() {
+      const value = el.variavelSelect.value;
+      if (!value) return;
+      if (!state.selectedVariables.includes(value)) {
+        state.selectedVariables.push(value);
+      }
+      renderSelectedVariables();
+      updateTable();
+    }
+
     function refreshGroups() {
       const rows = getActiveRows();
       fillSelect(el.grupoSelect, uniqueSorted(rows.map(r => r.grupo)), 'Selecione');
@@ -595,23 +684,43 @@
       let filtered = rows;
       if (grupo) filtered = filtered.filter(r => String(r.grupo) === grupo);
       if (tema) filtered = filtered.filter(r => String(r.tema) === tema);
-      const labels = uniqueSorted(filtered.map(r => `${r.variavel} — ${r.descricao || ''}`));
-      fillSelect(el.variavelSelect, labels, 'Todas');
+
+      const current = el.variavelSelect.value;
+      el.variavelSelect.innerHTML = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = 'Selecione';
+      el.variavelSelect.appendChild(first);
+
+      const seen = new Set();
+      filtered
+        .sort((a, b) => getVariavelLabel(a).localeCompare(getVariavelLabel(b), 'pt-BR'))
+        .forEach(r => {
+          if (seen.has(r.variavel)) return;
+          seen.add(r.variavel);
+          const opt = document.createElement('option');
+          opt.value = r.variavel;
+          opt.textContent = getVariavelLabel(r);
+          el.variavelSelect.appendChild(opt);
+        });
+
+      if ([...el.variavelSelect.options].some(o => o.value === current)) {
+        el.variavelSelect.value = current;
+      }
     }
 
     function filterRows() {
       const rows = getActiveRows();
       const grupo = el.grupoSelect.value;
       const tema = el.temaSelect.value;
-      const variavelLabel = el.variavelSelect.value;
       const search = el.searchInput.value.trim().toLowerCase();
 
       return rows.filter(r => {
         if (grupo && String(r.grupo) !== grupo) return false;
-        if (tema && String(r.tema) !== tema) return false;
-        if (variavelLabel) {
-          const label = `${r.variavel} — ${r.descricao || ''}`;
-          if (label !== variavelLabel) return false;
+        if (state.selectedVariables.length) {
+          if (!state.selectedVariables.includes(r.variavel)) return false;
+        } else if (tema && String(r.tema) !== tema) {
+          return false;
         }
         if (search) {
           const hay = [r.tema, r.descricao, r.variavel, r.eixo, r.tipo].join(' ').toLowerCase();
@@ -634,7 +743,7 @@
           <td>${r.descricao ?? '—'}</td>
           <td class="num">${fmtInteger(r.valor_agregado)}</td>
           <td class="num">${fmtInteger(r.valor_total_rs)}</td>
-          <td class="num">${fmtNumber(r.pct_rs)}</td>
+          <td class="num">${fmtNumber(r.pct_rs, 2)}</td>
         `;
         frag.appendChild(tr);
       });
@@ -647,7 +756,7 @@
       el.mLinhas.textContent = rows.length.toLocaleString('pt-BR');
       el.mVars.textContent = new Set(rows.map(r => r.variavel)).size.toLocaleString('pt-BR');
       el.tableHint.textContent = state.loaded
-        ? `${rows.length.toLocaleString('pt-BR')} linhas após os filtros.`
+        ? `${rows.length.toLocaleString('pt-BR')} linhas após os filtros. ${state.selectedVariables.length ? 'Variáveis marcadas: ' + state.selectedVariables.length + '.' : ''}`
         : 'Sem dados carregados.';
     }
 
@@ -661,6 +770,14 @@
       state.currentRows = rows;
       renderTable(rows);
       updateMetrics(rows);
+    }
+
+    function escapeCsvField(v) {
+      const s = String(v ?? '');
+      if (s.includes(';') || s.includes('"') || s.includes('\n')) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
     }
 
     function downloadCurrentCsv() {
@@ -677,12 +794,12 @@
           r.grupo,
           r.tema,
           r.variavel,
-          (r.descricao || '').replace(/;/g, ','),
-          r.valor_agregado,
-          r.valor_total_rs,
-          r.pct_rs
+          r.descricao || '',
+          csvIntPtBr(r.valor_agregado),
+          csvIntPtBr(r.valor_total_rs),
+          csvNumPtBr(r.pct_rs, 2)
         ];
-        lines.push(row.map(v => v ?? '').join(';'));
+        lines.push(row.map(escapeCsvField).join(';'));
       });
 
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -698,8 +815,10 @@
       el.temaSelect.value = '';
       el.variavelSelect.value = '';
       el.searchInput.value = '';
+      state.selectedVariables = [];
       refreshThemes();
       refreshVariaveis();
+      renderSelectedVariables();
       updateTable();
     }
 
@@ -728,12 +847,19 @@
       updateTable();
     });
     el.variavelSelect.addEventListener('change', updateTable);
+    el.addVarBtn.addEventListener('click', addSelectedVariable);
+    el.clearVarsBtn.addEventListener('click', () => {
+      state.selectedVariables = [];
+      renderSelectedVariables();
+      updateTable();
+    });
     el.searchInput.addEventListener('input', updateTable);
     el.applyBtn.addEventListener('click', updateTable);
     el.resetBtn.addEventListener('click', resetFilters);
     el.downloadBtn.addEventListener('click', downloadCurrentCsv);
 
     syncSourceMode();
+    renderSelectedVariables();
   </script>
 </body>
 </html>
